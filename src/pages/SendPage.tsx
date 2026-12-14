@@ -77,6 +77,9 @@ export function SendPage({
   const [hourlyUsed, setHourlyUsed] = useState<number | null>(null);
   const [errorNotice, setErrorNotice] = useState("");
   const [receipt, setReceipt] = useState<SendReceipt | null>(null);
+  /* [Design Change 8] Purely visual animation key so live preview copy fades/slides smoothly when text changes */
+  const [previewAnimKey, setPreviewAnimKey] = useState(0);
+  const hasMountedPreview = useRef(false);
   const inFlight = useRef(false);
 
   const titleCount = Array.from(title).length;
@@ -94,6 +97,18 @@ export function SendPage({
       navigate(location.pathname, { replace: true, state: null });
     }
   }, [location.pathname, navigate, prefill?.prefillBody, prefill?.prefillTitle]);
+
+  /* [Design Change 8] Trigger subtle fade/slide animation on preview text after short typing pause */
+  useEffect(() => {
+    if (!hasMountedPreview.current) {
+      hasMountedPreview.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setPreviewAnimKey((tick) => tick + 1);
+    }, 110);
+    return () => window.clearTimeout(timer);
+  }, [title, body, previewPlatform]);
 
   const loadHourlyQuota = useCallback(async () => {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
@@ -206,6 +221,7 @@ export function SendPage({
   const nowTime = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(
     new Date(),
   );
+  /* [Design Change 5] Threshold classes shift counters to honey near limit and danger at limit */
   const titleTone = titleCount >= 65 ? "full" : titleCount >= 54 ? "warn" : "ok";
   const bodyTone = bodyCount >= 240 ? "full" : bodyCount >= 205 ? "warn" : "ok";
   const quotaRemaining = hourlyUsed === null ? null : Math.max(HOURLY_QUOTA - hourlyUsed, 0);
@@ -215,11 +231,13 @@ export function SendPage({
       <div className="page-head">
         <div>
           <p className="kicker">BROADCAST STUDIO / 01</p>
-          <h1>Send a notification</h1>
+          {/* [Design Change 3] White-to-mint gradient text styling class on main heading */}
+          <h1 className="hero-gradient-title">Send a notification</h1>
           <p className="intro">
             Compose one clear broadcast for Macha users across Android push and Windows desktop.
           </p>
         </div>
+        {/* [Design Change 7] Soft pulsing live dot on Admin verified badge */}
         <span className="admin-tag">
           <span className="live-dot" />
           <span>Admin verified</span>
@@ -227,23 +245,24 @@ export function SendPage({
       </div>
 
       <div className="telemetry-strip" aria-label="Operational status">
-        <div className="telemetry-card">
+        {/* [Design Change 7] Honey accent class on rate-limit stat card + gradient progress fill */}
+        <div className="telemetry-card quota-card">
           <div className="telemetry-head">
             <span className="telemetry-label">Hourly rate limit</span>
-            <BellIcon className="icon-xs telemetry-icon" />
+            <BellIcon className="icon-xs telemetry-icon honey" />
           </div>
           <div className="telemetry-value">
             {hourlyUsed === null ? (
-              <span>Up to {HOURLY_QUOTA} / hr</span>
+              <span className="honey-accent-text">Up to {HOURLY_QUOTA} / hr</span>
             ) : (
               <>
-                <strong>{hourlyUsed}</strong>
+                <strong className="honey-accent-text">{hourlyUsed}</strong>
                 <span className="telemetry-sub">of {HOURLY_QUOTA} used · {quotaRemaining} left</span>
               </>
             )}
           </div>
           <progress
-            className={`meter-progress ${hourlyUsed !== null && hourlyUsed >= HOURLY_QUOTA ? "full" : "ok"}`}
+            className="meter-progress rate-limit-progress"
             max={HOURLY_QUOTA}
             value={hourlyUsed ?? 0}
           />
@@ -294,6 +313,7 @@ export function SendPage({
             <span className="shortcut-hint">Ctrl + Enter to review</span>
           </div>
 
+          {/* [Design Change 6] Pill template chips with lift & mint border on hover */}
           <div className="template-bar" aria-label="Quick message templates">
             <span className="template-label">Templates:</span>
             {STARTER_TEMPLATES.map((template) => (
@@ -382,6 +402,7 @@ export function SendPage({
               <span className="audience-kicker">Audience</span>
               <strong>All Android &amp; Windows devices</strong>
             </div>
+            {/* [Design Change 4] Gradient fill, dark text, glow hover, 150ms scale press */}
             <button
               className="primary-button"
               type="button"
@@ -400,6 +421,7 @@ export function SendPage({
               <p className="section-index">LIVE PREVIEW</p>
               <h2>Device appearance</h2>
             </div>
+            {/* [Design Change 7] Soft pulsing dot next to SYNCED */}
             <span className="preview-status">
               <span className="live-dot" />
               <span>SYNCED</span>
@@ -430,6 +452,7 @@ export function SendPage({
           </div>
 
           {previewPlatform === "android" ? (
+            /* [Design Change 8] Glassmorphic phone frame & smooth fade/slide preview copy */
             <div className="phone-preview">
               <div className="phone-notch" aria-hidden="true" />
               <div className="phone-status">
@@ -454,13 +477,16 @@ export function SendPage({
                     {expandedPreview ? "Less" : "More"}
                   </button>
                 </div>
-                <strong>{title || "Your notification title"}</strong>
-                <p className={expandedPreview ? "" : "clamped"}>
-                  {body || "Your message will appear here as soon as you start typing."}
-                </p>
+                <div key={`android-${previewAnimKey}`} className="preview-copy-animate">
+                  <strong>{title || "Your notification title"}</strong>
+                  <p className={expandedPreview ? "" : "clamped"}>
+                    {body || "Your message will appear here as soon as you start typing."}
+                  </p>
+                </div>
               </article>
             </div>
           ) : (
+            /* [Design Change 8] Glassmorphic Windows toast stage & smooth fade/slide preview copy */
             <div className="windows-stage">
               <div className="windows-toast">
                 <div className="windows-toast-top">
@@ -468,7 +494,7 @@ export function SendPage({
                   <span>Macha Desktop</span>
                   <time>Just now</time>
                 </div>
-                <div className="windows-toast-body">
+                <div key={`windows-${previewAnimKey}`} className="windows-toast-body preview-copy-animate">
                   <strong>{title || "Your notification title"}</strong>
                   <p>{body || "Your Windows tray toast preview updates live as you type."}</p>
                 </div>
