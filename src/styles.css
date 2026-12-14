@@ -152,6 +152,19 @@ td strong { margin-bottom: 4px; color: var(--ink); font-size: 12px; }
 .load-more-wrap { display: flex; justify-content: center; padding: 18px; border-top: 1px solid var(--line); }
 .empty-state { display: grid; min-height: 170px; place-content: center; gap: 7px; color: var(--muted); text-align: center; font-size: 12px; }
 .empty-state strong { color: var(--ink); font-size: 14px; }
+.activation-card-list { overflow: hidden; }
+.activation-list { display: grid; }
+.activation-row { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-top: 1px solid var(--line); }
+.request-avatar { position: relative; display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; overflow: hidden; border-radius: 50%; background: var(--panel-soft); color: var(--green); font-size: 15px; font-weight: 750; }
+.request-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.activation-details { min-width: 0; flex: 1; }
+.activation-title { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.activation-title strong { overflow-wrap: anywhere; color: var(--ink); font-size: 12px; }
+.activation-details p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+.status-pill { padding: 4px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 9px; font-weight: 740; text-transform: uppercase; }
+.status-pill.pending { border-color: color-mix(in srgb, var(--green) 38%, var(--line)); background: var(--green-soft); color: var(--green); }
+.activation-actions { display: flex; align-items: center; gap: 8px; }
+.activation-actions .primary-button { padding: 9px 12px; font-size: 11px; }
 
 .login-page, .config-page { display: grid; min-height: 100vh; place-items: center; padding: 24px; }
 .login-panel, .config-card { width: min(100%, 420px); padding: clamp(25px, 6vw, 38px); }
@@ -196,6 +209,8 @@ td strong { margin-bottom: 4px; color: var(--ink); font-size: 12px; }
   .primary-button { width: 100%; }
   .site-footer { flex-direction: column; }
   .history-head { padding: 17px; }
+  .activation-row { align-items: flex-start; flex-wrap: wrap; padding: 15px; }
+  .activation-actions { width: 100%; justify-content: flex-end; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }

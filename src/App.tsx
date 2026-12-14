@@ -130,6 +130,7 @@ function AppRouter() {
         <Route element={<Shell gate={gate} onSignOut={signOut} />}>
           <Route path="/send" element={<SendPage onExpired={sessionExpired} onDenied={deniedByServer} />} />
           <Route path="/history" element={<HistoryPage />} />
+          <Route path="/activation-requests" element={<ActivationRequestsPage />} />
         </Route>
       </Route>
       <Route path="/" element={<Navigate replace to={gate.status === "authorized" ? "/send" : "/login"} />} />
@@ -167,7 +168,7 @@ function ProtectedRoute({ gate, onMfaVerified }: { gate: Gate; onMfaVerified: (s
 
 function Shell({ gate, onSignOut }: { gate: Gate; onSignOut: () => Promise<void> }) {
   const location = useLocation();
-  const current = location.pathname === "/history" ? "History" : "Send";
+  const current = location.pathname === "/history" ? "History" : location.pathname === "/activation-requests" ? "Activation requests" : "Send";
   return <div className="app-shell">
     <header className="topbar">
       <Link className="wordmark" to="/send"><span className="mark" aria-hidden="true">m</span><span>Macha <b>Admin</b></span></Link>
@@ -175,6 +176,7 @@ function Shell({ gate, onSignOut }: { gate: Gate; onSignOut: () => Promise<void>
         <nav aria-label="Main navigation">
           <NavLink to="/send" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>Send</NavLink>
           <NavLink to="/history" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>History</NavLink>
+          <NavLink to="/activation-requests" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>Activation</NavLink>
         </nav>
         <span className="user-email">{gate.status === "authorized" ? gate.session.user.email : ""}</span>
         <button className="quiet-button" type="button" onClick={() => void onSignOut()}>Sign out</button>
@@ -183,6 +185,78 @@ function Shell({ gate, onSignOut }: { gate: Gate; onSignOut: () => Promise<void>
     <main className="content" aria-label={`${current} notifications`}><Outlet /></main>
     <footer className="site-footer"><span>MACHA / BROADCAST CONSOLE</span><span>Access checked by Supabase</span></footer>
   </div>;
+}
+
+type ActivationRequest = {
+  id: string;
+  user_id: string;
+  email: string;
+  avatar_url: string | null;
+  status: "pending" | "activated" | "closed";
+  created_at: string;
+  resolved_at: string | null;
+};
+
+function ActivationRequestsPage() {
+  const [rows, setRows] = useState<ActivationRequest[]>([]);
+  const [busy, setBusy] = useState(true);
+  const [updating, setUpdating] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const load = useCallback(async () => {
+    setBusy(true);
+    setError("");
+    const { data, error: queryError } = await supabase.from("macha_ai_activation_requests")
+      .select("id,user_id,email,avatar_url,status,created_at,resolved_at")
+      .order("created_at", { ascending: false });
+    if (queryError) {
+      setError("Could not load activation requests. Check your admin access and connection.");
+    } else {
+      setRows((data ?? []) as ActivationRequest[]);
+    }
+    setBusy(false);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  async function resolve(row: ActivationRequest, status: "activated" | "closed") {
+    setUpdating(row.id);
+    setError("");
+    setNotice("");
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !sessionData.session) throw new Error("Your admin session expired. Sign in again.");
+      const { error: updateError } = await supabase.from("macha_ai_activation_requests").update({
+        status,
+        resolved_at: new Date().toISOString(),
+        resolved_by: sessionData.session.user.id,
+      }).eq("id", row.id).eq("status", "pending");
+      if (updateError) throw updateError;
+      setNotice(status === "activated" ? `Marked ${row.email} as activated.` : `Closed the request from ${row.email}.`);
+      await load();
+    } catch {
+      setError("Could not update this request. Refresh and try again.");
+    } finally { setUpdating(null); }
+  }
+
+  const pending = rows.filter((row) => row.status === "pending").length;
+  return <section className="page">
+    <div className="page-head">
+      <div><p className="kicker">SERVER SUPPORT / 01</p><h1>Macha AI activation</h1><p className="intro">Review user requests to restart the Macha AI service.</p></div>
+      <button className="quiet-button" type="button" onClick={() => void load()} disabled={busy}>{busy ? "Refreshing…" : "Refresh"}</button>
+    </div>
+    <section className="history-card activation-card-list">
+      <div className="history-head"><div><p className="section-index">REQUEST QUEUE</p><h2>Activation requests</h2></div><span className="history-count">{pending} pending · {rows.length} total</span></div>
+      {error && <p className="notice error" role="alert">{error}</p>}
+      {notice && <p className="notice success" role="status">{notice}</p>}
+      {busy && rows.length === 0 ? <div className="empty-state"><span className="spinner" />Loading requests…</div>
+        : rows.length === 0 && !error ? <div className="empty-state"><strong>No activation requests</strong><span>Requests sent from Macha chat will appear here.</span></div>
+        : <div className="activation-list">{rows.map((row) => <article className="activation-row" key={row.id}>
+          <div className="request-avatar" aria-hidden="true"><span>{row.email.charAt(0).toUpperCase()}</span>{row.avatar_url && <img src={row.avatar_url} alt="" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true; }} />}</div>
+          <div className="activation-details"><div className="activation-title"><strong>{row.email}</strong><span className={`status-pill ${row.status}`}>{row.status}</span></div><p>Requested {new Date(row.created_at).toLocaleString()}</p>{row.resolved_at && <p>Resolved {new Date(row.resolved_at).toLocaleString()}</p>}</div>
+          {row.status === "pending" && <div className="activation-actions"><button className="quiet-button" type="button" disabled={updating === row.id} onClick={() => void resolve(row, "closed")}>Close</button><button className="primary-button" type="button" disabled={updating === row.id} onClick={() => void resolve(row, "activated")}>{updating === row.id ? "Saving…" : "Mark activated"}</button></div>}
+        </article>)}</div>}
+    </section>
+  </section>;
 }
 
 function LoginPage({
