@@ -59,7 +59,7 @@ export function MfaFlow({
   return (
     <main className="login-page">
       <div className="ambient-backdrop" aria-hidden="true">
-        <span className="ambient-orb orb-matcha" />
+        <span className="ambient-orb orb-indigo" />
         <span className="ambient-orb orb-coral" />
         <span className="ambient-orb orb-sky" />
       </div>

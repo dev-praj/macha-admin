@@ -22,7 +22,7 @@ export function useTheme(): [ThemeMode, () => void] {
     document.documentElement.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", theme === "dark" ? "#070D0A" : "#F6F3EA");
+      meta.setAttribute("content", theme === "dark" ? "#08080C" : "#F7F7FA");
     }
     try {
       window.localStorage.setItem(THEME_KEY, theme);

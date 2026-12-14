@@ -221,7 +221,7 @@ export function SendPage({
   const nowTime = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(
     new Date(),
   );
-  /* [Design Change 5] Threshold classes shift counters to honey near limit and danger at limit */
+  /* [Step 3 #5] Threshold classes shift counters to amber near limit and danger at limit */
   const titleTone = titleCount >= 65 ? "full" : titleCount >= 54 ? "warn" : "ok";
   const bodyTone = bodyCount >= 240 ? "full" : bodyCount >= 205 ? "warn" : "ok";
   const quotaRemaining = hourlyUsed === null ? null : Math.max(HOURLY_QUOTA - hourlyUsed, 0);
@@ -231,13 +231,13 @@ export function SendPage({
       <div className="page-head">
         <div>
           <p className="kicker">BROADCAST STUDIO / 01</p>
-          {/* [Design Change 3] White-to-mint gradient text styling class on main heading */}
+          {/* [Step 3 #3] White-to-lavender gradient text styling on main heading */}
           <h1 className="hero-gradient-title">Send a notification</h1>
           <p className="intro">
             Compose one clear broadcast for Macha users across Android push and Windows desktop.
           </p>
         </div>
-        {/* [Design Change 7] Soft pulsing live dot on Admin verified badge */}
+        {/* [Step 3 #7] Sky blue var(--success) badge with soft pulsing dot */}
         <span className="admin-tag">
           <span className="live-dot" />
           <span>Admin verified</span>
@@ -245,18 +245,18 @@ export function SendPage({
       </div>
 
       <div className="telemetry-strip" aria-label="Operational status">
-        {/* [Design Change 7] Honey accent class on rate-limit stat card + gradient progress fill */}
+        {/* [Step 3 #7] Amber rate-limit accent + indigo-violet gradient progress fill */}
         <div className="telemetry-card quota-card">
           <div className="telemetry-head">
             <span className="telemetry-label">Hourly rate limit</span>
-            <BellIcon className="icon-xs telemetry-icon honey" />
+            <BellIcon className="icon-xs telemetry-icon amber" />
           </div>
           <div className="telemetry-value">
             {hourlyUsed === null ? (
-              <span className="honey-accent-text">Up to {HOURLY_QUOTA} / hr</span>
+              <span className="amber-accent-text">Up to {HOURLY_QUOTA} / hr</span>
             ) : (
               <>
-                <strong className="honey-accent-text">{hourlyUsed}</strong>
+                <strong className="amber-accent-text">{hourlyUsed}</strong>
                 <span className="telemetry-sub">of {HOURLY_QUOTA} used · {quotaRemaining} left</span>
               </>
             )}
@@ -313,7 +313,7 @@ export function SendPage({
             <span className="shortcut-hint">Ctrl + Enter to review</span>
           </div>
 
-          {/* [Design Change 6] Pill template chips with lift & mint border on hover */}
+          {/* [Step 3 #6] Pill template chips with 2px lift & accent border on hover */}
           <div className="template-bar" aria-label="Quick message templates">
             <span className="template-label">Templates:</span>
             {STARTER_TEMPLATES.map((template) => (
@@ -402,7 +402,7 @@ export function SendPage({
               <span className="audience-kicker">Audience</span>
               <strong>All Android &amp; Windows devices</strong>
             </div>
-            {/* [Design Change 4] Gradient fill, dark text, glow hover, 150ms scale press */}
+            {/* [Step 3 #4] Indigo-violet gradient fill, white text, glow hover, 0.97 scale press */}
             <button
               className="primary-button"
               type="button"
@@ -421,7 +421,7 @@ export function SendPage({
               <p className="section-index">LIVE PREVIEW</p>
               <h2>Device appearance</h2>
             </div>
-            {/* [Design Change 7] Soft pulsing dot next to SYNCED */}
+            {/* [Step 3 #7] Sky blue var(--success) status with soft pulsing dot */}
             <span className="preview-status">
               <span className="live-dot" />
               <span>SYNCED</span>
@@ -452,7 +452,7 @@ export function SendPage({
           </div>
 
           {previewPlatform === "android" ? (
-            /* [Design Change 8] Glassmorphic phone frame & smooth fade/slide preview copy */
+            /* [Step 3 #8] Glassmorphic phone frame & smooth fade/slide preview copy */
             <div className="phone-preview">
               <div className="phone-notch" aria-hidden="true" />
               <div className="phone-status">
@@ -486,7 +486,7 @@ export function SendPage({
               </article>
             </div>
           ) : (
-            /* [Design Change 8] Glassmorphic Windows toast stage & smooth fade/slide preview copy */
+            /* [Step 3 #8] Glassmorphic Windows toast stage & smooth fade/slide preview copy */
             <div className="windows-stage">
               <div className="windows-toast">
                 <div className="windows-toast-top">

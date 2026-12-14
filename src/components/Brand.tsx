@@ -21,7 +21,8 @@ export function TrioAccentBar() {
       <span className="trio-dot coral" />
       <span className="trio-dot cream" />
       <span className="trio-dot sky" />
-      <span className="trio-dot matcha" />
+      {/* Replaced green accent dot with indigo accent token */}
+      <span className="trio-dot indigo" />
     </span>
   );
 }

@@ -224,7 +224,7 @@ function AppRouter() {
     return (
       <main className="config-page">
         <div className="ambient-backdrop" aria-hidden="true">
-          <span className="ambient-orb orb-matcha" />
+          <span className="ambient-orb orb-indigo" />
           <span className="ambient-orb orb-coral" />
           <span className="ambient-orb orb-sky" />
         </div>
@@ -426,7 +426,7 @@ function Shell({
   return (
     <div className="app-shell">
       <div className="ambient-backdrop subtle" aria-hidden="true">
-        <span className="ambient-orb orb-matcha" />
+        <span className="ambient-orb orb-indigo" />
         <span className="ambient-orb orb-sky" />
       </div>
 
@@ -567,7 +567,7 @@ function LoginPage({
   return (
     <main className="login-page">
       <div className="ambient-backdrop" aria-hidden="true">
-        <span className="ambient-orb orb-matcha" />
+        <span className="ambient-orb orb-indigo" />
         <span className="ambient-orb orb-coral" />
         <span className="ambient-orb orb-sky" />
       </div>
@@ -701,7 +701,7 @@ function MfaError({
   return (
     <main className="login-page">
       <div className="ambient-backdrop" aria-hidden="true">
-        <span className="ambient-orb orb-matcha" />
+        <span className="ambient-orb orb-indigo" />
         <span className="ambient-orb orb-coral" />
       </div>
       <section className="login-panel">
